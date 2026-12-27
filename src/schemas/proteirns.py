@@ -19,8 +19,8 @@ response_200: Dict[str, Any] = {
             "example": [
                 {
                     "id": "1",
-                    "imageInactive": "https://tech.redventures.com.br/icons/pork/inactive.svg",
-                    "imageActive": "https://tech.redventures.com.br/icons/pork/active.svg",
+                    "imageInactive": "https://example.com/pork/inactive.svg",
+                    "imageActive": "https://example.com/pork/active.svg",
                     "name": "Chasu",
                     "description": "A sliced flavourful pork meat with a selection of season vegetables.",
                     "price": 10,
