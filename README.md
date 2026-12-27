@@ -1,99 +1,93 @@
-# RamenGO
+# RamenGo
 
-## Tecnologias Utilizadas
+API para montar um pedido de ramen: a pessoa escolhe um caldo e uma proteína, e a API registra o pedido.
 
-![Python Version](https://img.shields.io/badge/python-3.12-blue)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16.0-blue)
-![Docker](https://img.shields.io/badge/Docker-25.0-blue)
+**Tecnologias:** Python 3.12, FastAPI, SQLAlchemy assíncrono com asyncpg, PostgreSQL, Alembic e Docker.
 
----
+## Rotas
 
-## Objetivo do Projeto
+Todas as rotas pedem a chave no cabeçalho `x-api-key`. Sem ela, a resposta é `403`.
 
-O objetivo deste projeto é desenvolver a API RamenGO, uma plataforma que permite aos usuários montar um pedido de ramen, escolhendo entre diversos tipos de caldo e proteínas.
+| Método | Rota | O que faz |
+|---|---|---|
+| `GET` | `/broths` | Lista os caldos |
+| `GET` | `/proteins` | Lista as proteínas |
+| `POST` | `/orders` | Cria um pedido com `brothId` e `proteinId` |
+| `POST` | `/orders/generate-id` | Devolve o número do último pedido |
 
-## Como Executar
+Exemplo:
 
-### Configuração do Arquivo .env
-
-Para iniciar, é necessário ter Python 3.12 e PostgreSQL 16 instalados no ambiente de desenvolvimento. Após a instalação, preencha o arquivo `.env` com as seguintes informações para conectar ao banco de dados:
-
-```env
-POSTGRES_USER=seu_usuario
-POSTGRES_PASSWORD=sua_senha
-POSTGRES_DB=nome_do_banco
-POSTGRES_SCHEMA=nome_do_esquema
-POSTGRES_HOST=localhost
-POSTGRES_PORT=5432
-PATH_LOGGER=../loggers/log.log
-X_API_KEY=sua_api_key
+```bash
+curl -X POST http://localhost:8000/orders \
+  -H "x-api-key: sua_chave" \
+  -H "Content-Type: application/json" \
+  -d '{"brothId": 1, "proteinId": 1}'
 ```
 
-### Execução Manual
+```json
+{
+  "id": 1,
+  "description": "Salt and Chasu Ramen",
+  "image": "https://example.com/ramenChasu.png"
+}
+```
 
-1. **Criação do Ambiente Virtual**  
-   Crie um ambiente virtual para instalar as dependências do projeto:
+## Configuração
 
-   ```sh
-   python3.12 -m venv .venv
-   ```
+Copie o arquivo de exemplo:
 
-2. **Instalação das Dependências**  
-   Ative o ambiente virtual e instale as dependências:
+```bash
+cp .example.env .env
+```
 
-   ```sh
-   source .venv/bin/activate  # Para Linux/MacOS
-   .venv\Scripts\activate  # Para Windows
-   pip install -r requirements.txt
-   ```
+Mantenha as linhas que já vêm preenchidas e complete as outras:
 
-3. **Migração do Banco de Dados**  
-   Gere e aplique as migrações do banco de dados:
+```env
+X_API_KEY=sua_chave
+PATH_LOGGER=loggers/log.log
+POSTGRES_USER=ramengo
+POSTGRES_PASSWORD=sua_senha
+POSTGRES_DB=ramengo
+POSTGRES_SCHEMA=public
+POSTGRES_HOST=localhost
+POSTGRES_PORT=5432
+```
 
-   ```sh
-   alembic revision --autogenerate -m "Criação da migração"
-   alembic upgrade head
-   ```
+## Como executar
 
-4. **Inserção de Dados Iniciais**  
-   Insira os dados iniciais na base de dados:
+### Com Docker
 
-   ```sh
-   export PYTHONPATH=$(pwd)
-   python src/database/inserts.py
-   ```
+No `.env`, use `POSTGRES_HOST=db`. Depois:
 
-5. **Iniciar o FastAPI**  
-   Inicie a aplicação FastAPI:
+```bash
+docker compose up --build
+```
 
-   ```sh
-   uvicorn src.main:app --reload
-   ```
+O contêiner espera o banco, cria as tabelas e cadastra os caldos e as proteínas.
 
-   A API estará disponível na porta 8000:
+### Sem Docker
 
-   ```sh
-   http://localhost:8000/docs/
-   ```
+Com Python 3.12 e um PostgreSQL rodando, crie o ambiente e instale as dependências:
 
-### Execução com Docker
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
 
-1. **Build da Imagem Docker**  
-   Certifique-se de ter Docker e docker-compose instalados. Construa a imagem:
+Crie as tabelas e cadastre os dados iniciais:
 
-   ```sh
-   docker-compose build
-   ```
+```bash
+export PYTHONPATH=$(pwd)
+alembic revision --autogenerate -m "Tabelas iniciais"
+alembic upgrade head
+python src/database/inserts.py
+```
 
-2. **Subir Contêineres**  
-   Inicie os contêineres:
+Inicie a API:
 
-   ```sh
-   docker-compose up
-   ```
+```bash
+uvicorn src.main:app --reload
+```
 
-   A aplicação estará disponível na porta 8000 do seu computador:
-
-   ```sh
-   http://localhost:8000/docs/
-   ```
+A documentação interativa fica em http://localhost:8000/docs.
