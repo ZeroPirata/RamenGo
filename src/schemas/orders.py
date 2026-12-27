@@ -29,7 +29,7 @@ response_201: Dict[str, Any] = {
                 {
                     "id": "12345",
                     "description": "Salt and Chasu Ramen",
-                    "image": "https://tech.redventures.com.br/icons/ramen/ramenChasu.png",
+                    "image": "https://example.com/ramen/ramenChasu.png",
                 }
             ]
         }
